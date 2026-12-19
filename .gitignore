@@ -1,4 +1,20 @@
+# 비밀 값
 .env
+
+# 가상환경 / 파이썬 캐시
 .venv/
 __pycache__/
+*.pyc
+
+# 법령 원본 JSON (README에 수집 방법 안내)
 data/raw/
+
+# 에디터 / Claude Code 개인 설정
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# OS / 로그
+Thumbs.db
+.DS_Store
+*.log
