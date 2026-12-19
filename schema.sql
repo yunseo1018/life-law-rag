@@ -30,9 +30,11 @@ CREATE INDEX IF NOT EXISTS chunk_embedding_idx
 CREATE TABLE IF NOT EXISTS query_log (
     id            SERIAL PRIMARY KEY,
     question      TEXT NOT NULL,
+    rewritten     TEXT,                  -- 재작성된 검색 문장
     retrieved_ids INT[],                 -- 검색된 chunk id (가까운 순)
     min_dist      REAL,                  -- 가장 가까운 거리
     refused       BOOLEAN NOT NULL,      -- 근거가 없어 거절했는지
+    refuse_reason TEXT,                  -- 'out_of_scope' / 'too_far' / NULL
     answer        TEXT,                  -- 거절이면 NULL
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
