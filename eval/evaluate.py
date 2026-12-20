@@ -38,10 +38,11 @@ def retrieve(conn, question, rewrite):
     return rw, ranked, closest, reason
 
 
-def eval_search(conn, questions, rewrite):
+def eval_search(conn, questions, rewrite, retrieve_fn=retrieve):
+    # retrieve_fn: 다른 버전의 검색 코드를 같은 지표로 재려고 바꿔 끼울 수 있다
     rows = []
     for q in questions:
-        rw, ranked, closest, reason = retrieve(conn, q["question"], rewrite)
+        rw, ranked, closest, reason = retrieve_fn(conn, q["question"], rewrite)
         gold = [tuple(g) for g in q["gold"]]
         arts, seen = [], set()                      # 조문 단위 순위 (같은 조문 조각은 한 번만)
         for c in ranked:
