@@ -48,16 +48,22 @@ def require_admin(x_admin_key: str | None = Header(default=None)):
 
 
 def add_extra(sources):
-    # 화면용 정보 추가: 관련도 % + 시행 예정 여부(DB의 is_pending를 조문·항 기준으로 조회)
+    # 화면용 정보 추가: 관련도 % + 시행 예정 여부 + 조문 원문 (출처 전체를 쿼리 한 번으로 조회)
+    if not sources:
+        return sources
+    nos = [re.match(r"제\d+조(?:의\d+)?", s["article"]).group() for s in sources]
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-        for s in sources:
-            no = re.match(r"제\d+조(?:의\d+)?", s["article"]).group()
-            row = conn.execute(
-                "SELECT bool_or(c.is_pending) FROM chunk c JOIN law l ON l.id = c.law_id"
-                " WHERE l.name = %s AND c.article_no = %s AND c.paragraph_no IS NOT DISTINCT FROM %s",
-                (s["law"], no, s["paragraph_no"])).fetchone()
-            s["relevance"] = round((1 - s["distance"]) * 100)
-            s["is_pending"] = bool(row[0])
+        rows = conn.execute(
+            "SELECT l.name, c.article_no, c.paragraph_no, c.content, c.is_pending"
+            " FROM chunk c JOIN law l ON l.id = c.law_id"
+            " WHERE l.name = ANY(%s) AND c.article_no = ANY(%s)",
+            ([s["law"] for s in sources], nos)).fetchall()
+    found = {(r[0], r[1], r[2]): r for r in rows}        # (법령, 조, 항) → 조각
+    for s, no in zip(sources, nos):
+        row = found.get((s["law"], no, s["paragraph_no"]))
+        s["relevance"] = round((1 - s["distance"]) * 100)
+        s["is_pending"] = bool(row and row[4])
+        s["content"] = row[3] if row else None
     return sources
 
 
