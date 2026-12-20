@@ -5,62 +5,166 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>20대 자취·알바 생활 법률 도우미</title>
 <style>
-  body { font-family: -apple-system, "Malgun Gothic", sans-serif; background: #f5f6f8; color: #222; margin: 0; }
-  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 40px; }
-  h1 { font-size: 1.4rem; margin: 0 0 6px; }
-  .desc { color: #666; font-size: .9rem; margin: 0 0 16px; }
-  .examples button { background: #fff; border: 1px solid #ccd; border-radius: 16px; padding: 6px 12px;
-                     margin: 0 6px 6px 0; cursor: pointer; font-size: .85rem; }
-  textarea { width: 100%; box-sizing: border-box; height: 90px; padding: 10px; font-size: 1rem;
-             border: 1px solid #ccd; border-radius: 8px; resize: vertical; font-family: inherit; }
-  #ask { width: 100%; margin-top: 8px; padding: 12px; font-size: 1rem; border: 0; border-radius: 8px;
-         background: #2563eb; color: #fff; cursor: pointer; }
-  #ask:disabled { background: #9db4e8; cursor: wait; }
-  .box { margin-top: 16px; padding: 14px; border-radius: 8px; background: #fff; border: 1px solid #dde; }
-  .box.refuse { background: #eee; border-color: #ccc; }
-  .box.warn { background: #fff7d6; border-color: #f0d870; }
-  .answer { white-space: pre-wrap; line-height: 1.6; }
-  .hint { margin-top: 8px; font-size: .85rem; color: #555; }
-  ul { padding-left: 18px; font-size: .9rem; }
-  .badge { background: #f59e0b; color: #fff; border-radius: 4px; padding: 1px 6px; font-size: .75rem; margin-left: 4px; }
-  .disclaimer { margin-top: 16px; font-size: .8rem; color: #777; }
-  [hidden] { display: none; }
+  :root {
+    --bg: #F2F4F6; --card: #FFFFFF; --primary: #3182F6; --primary-hover: #1B64DA;
+    --title: #191F28; --text: #333D4B; --sub: #8B95A1; --line: #E5E8EB;
+    --refuse-bg: #F2F4F6; --refuse-text: #4E5968;
+    --warn-bg: #FFF8E6; --warn-line: #FFB800;
+    --badge-bg: #FFF0F0; --badge-text: #F04452;
+    --error-bg: #FFF0F0; --error-text: #D22030;
+    --skeleton: #E5E8EB; --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17171C; --card: #2A2A33; --primary: #4593FC; --primary-hover: #6AA8FD;
+      --title: #F9FAFB; --text: #D1D6DB; --sub: #8B95A1; --line: #3C3C47;
+      --refuse-bg: #3A3A45; --refuse-text: #C9CDD2;
+      --warn-bg: #3A3220; --warn-line: #FFB800;
+      --badge-bg: #4A2428; --badge-text: #FF8A94;
+      --error-bg: #4A2428; --error-text: #FF8A94;
+      --skeleton: #3C3C47; --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5;
+         font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px calc(var(--composer-h, 150px) + 24px); }
+  button { font-family: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+  /* 헤더 */
+  header { padding: 8px 4px 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand svg { width: 28px; height: 28px; color: var(--primary); flex: none; }
+  h1 { font-size: 1.25rem; margin: 0; color: var(--title); }
+  .subtitle { margin: 8px 0 12px; color: var(--sub); font-size: .92rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: var(--card); color: var(--sub); border-radius: 8px; padding: 3px 9px; font-size: .78rem; }
+
+  /* 빈 화면: 예시 카드 */
+  .examples { display: grid; gap: 12px; margin-top: 8px; }
+  .example { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%;
+             background: var(--card); border: 0; border-radius: 20px; padding: 18px 20px;
+             box-shadow: var(--shadow); color: var(--text); transition: transform .12s; }
+  .example:hover { transform: translateY(-2px); }
+  .example .icon { font-size: 1.7rem; }
+  .example .cat { display: block; font-size: .78rem; color: var(--primary); font-weight: 600; }
+  .example .q { display: block; font-size: 1rem; color: var(--title); }
+
+  /* 대화 */
+  #chat { display: flex; flex-direction: column; gap: 16px; }
+  .user { align-self: flex-end; max-width: 85%; background: var(--primary); color: #fff;
+          border-radius: 20px 20px 6px 20px; padding: 12px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .card { background: var(--card); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }
+  .answer { white-space: pre-wrap; line-height: 1.7; overflow-wrap: anywhere; color: var(--title); }
+  .notice { border-radius: 12px; padding: 14px 16px; white-space: pre-wrap; line-height: 1.6; }
+  .notice.refuse { background: var(--refuse-bg); color: var(--refuse-text); }
+  .notice.warn { background: var(--warn-bg); color: var(--title); border-left: 4px solid var(--warn-line); }
+  .notice.error { background: var(--error-bg); color: var(--error-text); }
+  .notice small { display: block; margin-top: 6px; opacity: .85; }
+  .retry { margin-top: 10px; background: var(--primary); color: #fff; border: 0; border-radius: 12px; padding: 8px 16px; }
+  .retry:hover { background: var(--primary-hover); }
+
+  /* 근거 조문 */
+  .sources { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .sources h2 { margin: 0 0 8px; font-size: .85rem; color: var(--sub); font-weight: 600; }
+  .src { padding: 8px 0; }
+  .src + .src { border-top: 1px solid var(--line); }
+  .src-row { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--text); }
+  .src-name { flex: 1; overflow-wrap: anywhere; }
+  .src-pct { color: var(--sub); font-size: .82rem; flex: none; }
+  .badge { background: var(--badge-bg); color: var(--badge-text); border-radius: 6px; padding: 1px 7px; font-size: .72rem; flex: none; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--primary); border-radius: 2px; }
+  details summary { cursor: pointer; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary .src-name::before { content: "▸ "; color: var(--sub); }
+  details[open] summary .src-name::before { content: "▾ "; }
+  .src-body { margin-top: 8px; padding: 10px 12px; background: var(--bg); border-radius: 12px;
+              white-space: pre-wrap; font-size: .85rem; line-height: 1.6; }
+
+  /* 로딩 스켈레톤 */
+  .skeleton i { display: block; height: 14px; border-radius: 7px; background: var(--skeleton);
+                margin-bottom: 10px; animation: pulse 1.4s ease-in-out infinite; }
+  .skeleton i:nth-child(2) { width: 90%; } .skeleton i:nth-child(3) { width: 65%; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } .example { transition: none; } }
+  .loading-text { color: var(--sub); font-size: .85rem; margin-top: 4px; }
+
+  /* 하단 고정 입력창 */
+  .composer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); padding: 8px 16px 16px; }
+  .composer-inner { max-width: 760px; margin: 0 auto; }
+  .disclaimer { font-size: .74rem; color: var(--sub); margin: 0 4px 6px; }
+  .input-row { display: flex; align-items: flex-end; gap: 8px; background: var(--card); border-radius: 20px;
+               box-shadow: var(--shadow); padding: 8px 8px 8px 16px; }
+  textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: var(--title);
+             font: inherit; font-size: 1rem; line-height: 1.5; max-height: 7.5em; padding: 6px 0; }
+  .input-row:focus-within { outline: 3px solid var(--primary); outline-offset: -1px; }
+  .count { font-size: .72rem; color: var(--sub); align-self: flex-end; padding-bottom: 12px; }
+  #send { width: 40px; height: 40px; flex: none; border: 0; border-radius: 12px; background: var(--primary);
+          color: #fff; display: flex; align-items: center; justify-content: center; }
+  #send:hover:not(:disabled) { background: var(--primary-hover); }
+  #send:disabled { background: var(--line); color: var(--sub); cursor: not-allowed; }
+  #send svg { width: 20px; height: 20px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) { .card { padding: 18px; } .user { max-width: 92%; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>20대 자취·알바 생활 법률 도우미</h1>
-  <p class="desc">근로기준법·주택임대차보호법·최저임금법·근로자퇴직급여 보장법을 근거로 안내합니다.</p>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0L5 7zM19 7l-3 7a3.5 3.5 0 0 0 6 0L19 7z"/></svg>
+      <h1>20대 자취·알바 생활 법률 도우미</h1>
+    </div>
+    <p class="subtitle">궁금한 상황을 적으면 관련 법 조문을 찾아 쉽게 알려드려요.</p>
+    <div class="tags">
+      <span class="tag">근로기준법</span><span class="tag">주택임대차보호법</span>
+      <span class="tag">최저임금법</span><span class="tag">근로자퇴직급여 보장법</span>
+    </div>
+  </header>
 
-  <div class="examples">
-    <button type="button">사장님이 내일부터 나오지 말래요</button>
-    <button type="button">전세 계약 끝났는데 보증금을 안 돌려줘요</button>
-    <button type="button">주 15시간 넘게 일하면 주휴수당 받나요?</button>
-  </div>
+  <section id="empty" class="examples" aria-label="예시 질문">
+    <button type="button" class="example" data-q="사장님이 내일부터 나오지 말래요">
+      <span class="icon" aria-hidden="true">💼</span>
+      <span><span class="cat">근로</span><span class="q">사장님이 내일부터 나오지 말래요</span></span>
+    </button>
+    <button type="button" class="example" data-q="전세 계약 끝났는데 보증금을 안 돌려줘요">
+      <span class="icon" aria-hidden="true">🏠</span>
+      <span><span class="cat">임대차</span><span class="q">전세 계약 끝났는데 보증금을 안 돌려줘요</span></span>
+    </button>
+    <button type="button" class="example" data-q="주 15시간 넘게 일하면 주휴수당 받나요?">
+      <span class="icon" aria-hidden="true">💰</span>
+      <span><span class="cat">임금</span><span class="q">주 15시간 넘게 일하면 주휴수당 받나요?</span></span>
+    </button>
+  </section>
 
-  <textarea id="q" maxlength="500" placeholder="궁금한 상황을 적어 주세요 (Ctrl+Enter로 전송)"></textarea>
-  <button id="ask" type="button">질문하기</button>
-
-  <div id="status" class="hint" hidden></div>
-  <div id="result" hidden></div>
-  <p class="disclaimer" id="disclaimer">※ 이 답변은 법률 자문이 아니며, 정확한 판단은 전문가와 상담하세요.</p>
+  <div id="chat" aria-live="polite"></div>
 </main>
+
+<div class="composer" id="composer">
+  <div class="composer-inner">
+    <p class="disclaimer" id="disclaimer">※ 이 답변은 법률 자문이 아니며, 정확한 판단은 전문가와 상담하세요.</p>
+    <div class="input-row">
+      <textarea id="q" rows="1" maxlength="500" aria-label="질문 입력" placeholder="궁금한 상황을 적어 주세요"></textarea>
+      <span class="count" id="count">0/500</span>
+      <button id="send" type="button" aria-label="질문 보내기" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
 
 <script>
 const q = document.getElementById("q");
-const btn = document.getElementById("ask");
-const statusEl = document.getElementById("status");
-const result = document.getElementById("result");
+const sendBtn = document.getElementById("send");
+const chat = document.getElementById("chat");
+const empty = document.getElementById("empty");
+const count = document.getElementById("count");
 const disclaimer = document.getElementById("disclaimer");
+let busy = false;
 
-// 예시 질문 버튼: 입력창에 채우기
-document.querySelectorAll(".examples button").forEach(b => {
-  b.onclick = () => { q.value = b.textContent; q.focus(); };
-});
-q.addEventListener("keydown", e => { if (e.ctrlKey && e.key === "Enter") send(); });
-btn.onclick = send;
-
-// 요소 만들기 (텍스트는 항상 textContent로 넣는다 → XSS 방지)
+// 요소 만들기: 서버에서 온 글자는 항상 textContent로 넣는다 (XSS 방지)
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -68,63 +172,131 @@ function el(tag, cls, text) {
   return e;
 }
 
-function showError() {
-  result.replaceChildren(el("div", "box warn", "잠시 후 다시 시도해 주세요."));
-  result.hidden = false;
+function scrollDown() { window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }
+
+// 입력창: 자동 높이, 글자 수, 전송 버튼 상태
+function refresh() {
+  q.style.height = "auto";
+  q.style.height = q.scrollHeight + "px";                  // 최대 높이는 CSS(5줄)가 막는다
+  count.textContent = `${q.value.length}/500`;
+  sendBtn.disabled = busy || q.value.trim().length < 2;
+}
+q.addEventListener("input", refresh);
+q.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }   // 한글 조합 중 Enter는 제외
+});
+sendBtn.onclick = submit;
+document.querySelectorAll(".example").forEach(b => b.onclick = () => ask(b.dataset.q));
+
+// 하단 입력창 높이만큼 본문 아래 여백 확보
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--composer-h", document.getElementById("composer").offsetHeight + "px");
+}).observe(document.getElementById("composer"));
+
+function submit() {
+  const text = q.value.trim();
+  if (text.length < 2 || busy) return;
+  q.value = "";
+  refresh();
+  ask(text);
 }
 
-function render(data) {
-  result.replaceChildren();
-  const refused = data.refused && data.refuse_reason !== "insufficient";
-  const insufficient = data.refuse_reason === "insufficient";
+// 출처 한 줄: 이름 + 관련도 % + 막대 (조문 원문이 응답에 있으면 펼쳐 보기)
+function sourceItem(s) {
+  const row = el("div", "src-row");
+  row.append(el("span", "src-name", `${s.law} ${s.article}${s.paragraph_no || ""}`));
+  if (s.is_pending) row.append(el("span", "badge", "시행 예정"));
+  row.append(el("span", "src-pct", `관련도 ${s.relevance}%`));
+  const bar = el("div", "bar");
+  const fill = document.createElement("i");
+  fill.style.width = `${Math.max(0, Math.min(100, Number(s.relevance) || 0))}%`;
+  bar.append(fill);
 
-  if (refused) {                                   // 범위 밖 / 너무 먼 질문 → 회색 안내
-    const box = el("div", "box refuse");
-    box.append(el("div", "answer", data.answer),
-               el("div", "hint", "근로·임대차·최저임금·퇴직금 관련 질문에만 답할 수 있어요"));
-    result.append(box);
-  } else {                                         // 정상 답변 / 근거 부족(노란 박스)
-    result.append(el("div", insufficient ? "box warn" : "box", ""));
-    result.firstChild.append(el("div", "answer", data.answer));
+  const item = el("div", "src");
+  if (s.content) {
+    const d = document.createElement("details");
+    const sum = document.createElement("summary");
+    sum.append(row, bar);
+    d.append(sum, el("div", "src-body", s.content));
+    item.append(d);
+  } else {
+    item.append(row, bar);
   }
-
-  if (data.sources.length) {                       // 출처 목록 (근거 부족일 때도 그대로 표시)
-    const box = el("div", "box");
-    box.append(el("strong", "", "참고한 조문"));
-    const ul = el("ul");
-    data.sources.forEach(s => {
-      const li = el("li", "", `${s.law} ${s.article}${s.paragraph_no || ""} · 관련도 ${s.relevance}%`);
-      if (s.is_pending) li.append(el("span", "badge", "시행 예정"));
-      ul.append(li);
-    });
-    box.append(ul);
-    result.append(box);
-  }
-  disclaimer.textContent = data.disclaimer;
-  result.hidden = false;
+  return item;
 }
 
-async function send() {
-  const question = q.value.trim();
-  if (question.length < 2 || btn.disabled) return;
-  btn.disabled = true;
-  result.hidden = true;
-  statusEl.textContent = "관련 조문을 찾는 중… (보통 3~5초)";
-  statusEl.hidden = false;
+function answerCard(data) {
+  const card = el("div", "card");
+  if (data.refuse_reason === "insufficient") {             // 근거 부족: 노란 박스 + 고정 안내문
+    card.append(el("div", "notice warn", data.answer));
+  } else if (data.refused) {                               // 범위 밖·너무 먼 질문: 회색 박스
+    const box = el("div", "notice refuse", data.answer);
+    box.append(el("small", "", "근로·임대차·최저임금·퇴직금 관련 질문에만 답할 수 있어요"));
+    card.append(box);
+  } else {
+    card.append(el("div", "answer", data.answer));
+  }
+  if (data.sources.length) {
+    const box = el("div", "sources");
+    box.append(el("h2", "", "근거 조문"));
+    data.sources.forEach(s => box.append(sourceItem(s)));
+    card.append(box);
+  }
+  return card;
+}
+
+function loadingCard() {
+  const card = el("div", "card skeleton");
+  card.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+  card.append(el("div", "loading-text", "관련 조문을 찾는 중… (보통 3~5초)"));
+  return card;
+}
+
+function errorCard(question) {
+  const card = el("div", "card");
+  const box = el("div", "notice error", "잠시 후 다시 시도해 주세요.");
+  const retry = el("button", "retry", "다시 시도");
+  retry.type = "button";
+  retry.setAttribute("aria-label", "같은 질문 다시 시도");
+  retry.onclick = () => { card.remove(); run(question); };
+  box.append(document.createElement("br"), retry);
+  card.append(box);
+  return card;
+}
+
+// 질문 말풍선을 추가하고 답변을 받아 온다
+function ask(question) {
+  if (busy) return;
+  empty.hidden = true;
+  chat.append(el("div", "user", question));
+  run(question);
+}
+
+async function run(question) {
+  busy = true;
+  refresh();
+  const loading = loadingCard();
+  chat.append(loading);
+  scrollDown();
+  let card;
   try {
     const res = await fetch("/api/ask", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),
     });
-    if (!res.ok) throw new Error(res.status);      // 503·422 등
-    render(await res.json());
+    if (!res.ok) throw new Error(res.status);              // 503·422 등
+    const data = await res.json();
+    card = answerCard(data);
+    if (data.disclaimer) disclaimer.textContent = data.disclaimer;
   } catch (e) {
-    showError();
-  } finally {
-    btn.disabled = false;
-    statusEl.hidden = true;
+    card = errorCard(question);
   }
+  loading.replaceWith(card);
+  busy = false;
+  refresh();
+  scrollDown();
 }
+refresh();
 </script>
 </body>
 </html>
