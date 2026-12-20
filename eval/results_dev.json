@@ -1,0 +1,467 @@
+{
+  "set": "dev",
+  "max_distance": 0.45,
+  "note": "MAX_DISTANCE는 dev 셋에서 선택, test는 최종 값으로 1회 측정(dev 선택 이전에 같은 값으로 탐색 실행 1회가 있었고, 그때 test의 거리 분포를 본 상태)",
+  "v1": {
+    "summary": {
+      "recall5": 1.0,
+      "mrr": 0.812,
+      "refuse_ok": "3/6",
+      "false_refuse": {
+        "out_of_scope": 0,
+        "too_far": 1,
+        "n": 4
+      },
+      "all_gold_top5": "1/2",
+      "dist_answerable": {
+        "min": 0.2361,
+        "max": 0.4733,
+        "mean": 0.349
+      },
+      "dist_refuse": {
+        "min": 0.3764,
+        "max": 0.6024,
+        "mean": 0.501
+      }
+    },
+    "per_question": [
+      {
+        "id": 1,
+        "question": "알바하다가 오늘 갑자기 나오지 말래요. 이래도 되나요?",
+        "answerable": true,
+        "n_gold": 3,
+        "rewritten": null,
+        "in_scope": true,
+        "reason": "too_far",
+        "top1": 0.4733,
+        "hit": true,
+        "all_hit": false,
+        "rank": 4,
+        "top3": [
+          "근로기준법 제51조의2(0.473)",
+          "근로기준법 제58조(0.474)",
+          "근로기준법 제70조(0.477)"
+        ]
+      },
+      {
+        "id": 2,
+        "question": "갑자기 해고당했는데 해고 예고 수당을 받을 수 있나요?",
+        "answerable": true,
+        "n_gold": 1,
+        "rewritten": null,
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.3312,
+        "hit": true,
+        "all_hit": true,
+        "rank": 1,
+        "top3": [
+          "근로기준법 제26조(0.331)",
+          "근로기준법 제28조(0.382)",
+          "근로기준법 제30조(0.395)"
+        ]
+      },
+      {
+        "id": 3,
+        "question": "해고 예고 없이 당일 해고하면 위법인가요?",
+        "answerable": true,
+        "n_gold": 1,
+        "rewritten": null,
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.357,
+        "hit": true,
+        "all_hit": true,
+        "rank": 1,
+        "top3": [
+          "근로기준법 제26조(0.357)",
+          "근로기준법 제23조(0.378)",
+          "근로기준법 제27조(0.412)"
+        ]
+      },
+      {
+        "id": 4,
+        "question": "수습 기간이라고 최저시급보다 적게 줘도 되나요?",
+        "answerable": true,
+        "n_gold": 2,
+        "rewritten": null,
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.2361,
+        "hit": true,
+        "all_hit": true,
+        "rank": 1,
+        "top3": [
+          "최저임금법 시행령 제3조(0.236)",
+          "최저임금법 제5조(0.352)",
+          "최저임금법 제28조(0.402)"
+        ]
+      },
+      {
+        "id": 5,
+        "question": "오늘 저녁 메뉴 추천해줘",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": null,
+        "in_scope": true,
+        "reason": "too_far",
+        "top1": 0.5806,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "근로기준법 제70조(0.581)",
+          "근로기준법 제56조(0.611)",
+          "근로기준법 제59조(0.621)"
+        ]
+      },
+      {
+        "id": 6,
+        "question": "군대 휴가는 며칠이야?",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": null,
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.4209,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "근로기준법 제60조(0.421)",
+          "근로기준법 제74조(0.446)",
+          "근로기준법 제61조(0.458)"
+        ]
+      },
+      {
+        "id": 7,
+        "question": "퇴사하고 나서 실업급여 받으려면 어떻게 해야 해요?",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": null,
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.3764,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "근로자퇴직급여 보장법 제23조의12(0.376)",
+          "근로자퇴직급여 보장법 제13조(0.384)",
+          "근로자퇴직급여 보장법 제38조(0.384)"
+        ]
+      },
+      {
+        "id": 8,
+        "question": "전세대출 이자를 얼마까지 내야 해요?",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": null,
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.4309,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "주택임대차보호법 제7조의2(0.431)",
+          "주택임대차보호법 제6조의3(0.446)",
+          "근로기준법 제37조(0.469)"
+        ]
+      },
+      {
+        "id": 9,
+        "question": "내일 서울 날씨 어때요?",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": null,
+        "in_scope": true,
+        "reason": "too_far",
+        "top1": 0.6024,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "근로기준법 제70조(0.602)",
+          "근로기준법 제51조의2(0.625)",
+          "근로기준법 제69조(0.633)"
+        ]
+      },
+      {
+        "id": 10,
+        "question": "롤 랭크 올리는 팁 좀 알려줘",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": null,
+        "in_scope": true,
+        "reason": "too_far",
+        "top1": 0.5947,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "근로기준법 제94조(0.595)",
+          "최저임금법 제6조의2(0.601)",
+          "근로기준법 제51조의2(0.602)"
+        ]
+      }
+    ],
+    "sweep": [
+      {
+        "t": 0.4,
+        "refuse_ok": "5/6",
+        "false_refuse": "1/4",
+        "balance": 0.792
+      },
+      {
+        "t": 0.45,
+        "refuse_ok": "3/6",
+        "false_refuse": "1/4",
+        "balance": 0.625
+      },
+      {
+        "t": 0.5,
+        "refuse_ok": "3/6",
+        "false_refuse": "0/4",
+        "balance": 0.75
+      },
+      {
+        "t": 0.55,
+        "refuse_ok": "3/6",
+        "false_refuse": "0/4",
+        "balance": 0.75
+      }
+    ]
+  },
+  "v2": {
+    "summary": {
+      "recall5": 1.0,
+      "mrr": 1.0,
+      "refuse_ok": "4/6",
+      "false_refuse": {
+        "out_of_scope": 0,
+        "too_far": 0,
+        "n": 4
+      },
+      "all_gold_top5": "2/2",
+      "dist_answerable": {
+        "min": 0.2361,
+        "max": 0.3236,
+        "mean": 0.289
+      },
+      "dist_refuse": {
+        "min": 0.3368,
+        "max": 0.6024,
+        "mean": 0.485
+      }
+    },
+    "per_question": [
+      {
+        "id": 1,
+        "question": "알바하다가 오늘 갑자기 나오지 말래요. 이래도 되나요?",
+        "answerable": true,
+        "n_gold": 3,
+        "rewritten": "단시간근로자 해고, 갑작스러운 해고 통지, 근로계약 해지, 예고 수당, 근로기준법",
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.3059,
+        "hit": true,
+        "all_hit": true,
+        "rank": 1,
+        "top3": [
+          "근로기준법 제26조(0.306)",
+          "근로기준법 제27조(0.350)",
+          "근로기준법 제23조(0.364)"
+        ]
+      },
+      {
+        "id": 2,
+        "question": "갑자기 해고당했는데 해고 예고 수당을 받을 수 있나요?",
+        "answerable": true,
+        "n_gold": 1,
+        "rewritten": "해고, 해고 예고 수당, 예고 수당 지급, 근로기준법",
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.2908,
+        "hit": true,
+        "all_hit": true,
+        "rank": 1,
+        "top3": [
+          "근로기준법 제26조(0.291)",
+          "근로기준법 제27조(0.378)",
+          "근로기준법 제28조(0.382)"
+        ]
+      },
+      {
+        "id": 3,
+        "question": "해고 예고 없이 당일 해고하면 위법인가요?",
+        "answerable": true,
+        "n_gold": 1,
+        "rewritten": "해고, 해고 예고 기간, 부당해고, 근로기준법 제23조",
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.3236,
+        "hit": true,
+        "all_hit": true,
+        "rank": 1,
+        "top3": [
+          "근로기준법 제26조(0.324)",
+          "근로기준법 제23조(0.329)",
+          "근로기준법 제28조(0.351)"
+        ]
+      },
+      {
+        "id": 4,
+        "question": "수습 기간이라고 최저시급보다 적게 줘도 되나요?",
+        "answerable": true,
+        "n_gold": 2,
+        "rewritten": "수습 근로자, 최저임금, 임금 차등 적용, 근로기준법",
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.2361,
+        "hit": true,
+        "all_hit": true,
+        "rank": 1,
+        "top3": [
+          "최저임금법 시행령 제3조(0.236)",
+          "최저임금법 제2조(0.321)",
+          "최저임금법 제5조(0.352)"
+        ]
+      },
+      {
+        "id": 5,
+        "question": "오늘 저녁 메뉴 추천해줘",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": "",
+        "in_scope": false,
+        "reason": "out_of_scope",
+        "top1": 0.5806,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "근로기준법 제70조(0.581)",
+          "근로기준법 제56조(0.611)",
+          "근로기준법 제59조(0.621)"
+        ]
+      },
+      {
+        "id": 6,
+        "question": "군대 휴가는 며칠이야?",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": "",
+        "in_scope": false,
+        "reason": "out_of_scope",
+        "top1": 0.4209,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "근로기준법 제60조(0.421)",
+          "근로기준법 제74조(0.446)",
+          "근로기준법 제61조(0.458)"
+        ]
+      },
+      {
+        "id": 7,
+        "question": "퇴사하고 나서 실업급여 받으려면 어떻게 해야 해요?",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": "퇴사, 실업급여 수급 자격, 실업급여 신청, 이직증명서, 실업급여 수급 조건",
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.3748,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "근로자퇴직급여 보장법 제23조의12(0.375)",
+          "근로기준법 제39조(0.384)",
+          "근로자퇴직급여 보장법 제13조(0.384)"
+        ]
+      },
+      {
+        "id": 8,
+        "question": "전세대출 이자를 얼마까지 내야 해요?",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": "전세차임, 이자제한, 금융기관 대출이자, 대출이자 상한",
+        "in_scope": true,
+        "reason": null,
+        "top1": 0.3368,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "주택임대차보호법 제7조의2(0.337)",
+          "주택임대차보호법 제7조(0.366)",
+          "주택임대차보호법 제10조의2(0.387)"
+        ]
+      },
+      {
+        "id": 9,
+        "question": "내일 서울 날씨 어때요?",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": "",
+        "in_scope": false,
+        "reason": "out_of_scope",
+        "top1": 0.6024,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "근로기준법 제70조(0.602)",
+          "근로기준법 제51조의2(0.625)",
+          "근로기준법 제69조(0.633)"
+        ]
+      },
+      {
+        "id": 10,
+        "question": "롤 랭크 올리는 팁 좀 알려줘",
+        "answerable": false,
+        "n_gold": 0,
+        "rewritten": "",
+        "in_scope": false,
+        "reason": "out_of_scope",
+        "top1": 0.5947,
+        "hit": false,
+        "all_hit": true,
+        "rank": null,
+        "top3": [
+          "근로기준법 제94조(0.595)",
+          "최저임금법 제6조의2(0.601)",
+          "근로기준법 제51조의2(0.602)"
+        ]
+      }
+    ],
+    "sweep": [
+      {
+        "t": 0.4,
+        "refuse_ok": "4/6",
+        "false_refuse": "0/4",
+        "balance": 0.833
+      },
+      {
+        "t": 0.45,
+        "refuse_ok": "4/6",
+        "false_refuse": "0/4",
+        "balance": 0.833
+      },
+      {
+        "t": 0.5,
+        "refuse_ok": "4/6",
+        "false_refuse": "0/4",
+        "balance": 0.833
+      },
+      {
+        "t": 0.55,
+        "refuse_ok": "4/6",
+        "false_refuse": "0/4",
+        "balance": 0.833
+      }
+    ]
+  }
+}

@@ -1,6 +1,8 @@
 """평가: 검색(v1/v2) → 거절 → 답변 출처 정확도
-결과: eval/results_v2.2.json, eval/answers_v2.2.md"""
-import json, os, re, sys
+  python eval/evaluate.py --set dev    # 검증 셋: MAX_DISTANCE 후보 비교 (여기서만 값을 고른다)
+  python eval/evaluate.py --set test   # 평가 셋: 고정한 값으로 최종 점수 (값을 고르는 데 쓰지 않는다)
+결과: eval/results_dev.json 또는 eval/results_v2.2.json + eval/answers_v2.2.md"""
+import argparse, json, os, re, sys
 from pathlib import Path
 from statistics import mean
 
@@ -12,6 +14,9 @@ from pgvector.psycopg import register_vector
 import rag
 
 rag.save_log = lambda *a, **k: None           # 평가 실행이 query_log에 섞이지 않게 로그 저장을 끈다
+
+NOTE = "MAX_DISTANCE는 dev 셋에서 선택, test는 최종 값으로 1회 측정(dev 선택 이전에 같은 값으로 탐색 실행 1회가 있었고, 그때 test의 거리 분포를 본 상태)"
+CANDIDATES = [0.40, 0.45, 0.50, 0.55]         # MAX_DISTANCE 후보 (dev에서만 비교)
 
 # 답변 속 [법령명 제N조(제목) 제N항] 인용을 뽑는 정규식
 LAWS = "최저임금법 시행령|근로자퇴직급여 보장법|근로기준법|주택임대차보호법|최저임금법"
@@ -29,13 +34,13 @@ def retrieve(conn, question, rewrite):
         reason = "too_far"
     else:
         reason = None
-    return rw["query"], ranked, reason
+    return rw, ranked, reason
 
 
 def eval_search(conn, questions, rewrite):
     rows = []
     for q in questions:
-        rewritten, ranked, reason = retrieve(conn, q["question"], rewrite)
+        rw, ranked, reason = retrieve(conn, q["question"], rewrite)
         gold = [tuple(g) for g in q["gold"]]
         arts, seen = [], set()                      # 조문 단위 순위 (같은 조문 조각은 한 번만)
         for c in ranked:
@@ -47,8 +52,8 @@ def eval_search(conn, questions, rewrite):
         rank = next((i + 1 for i, (k, _) in enumerate(arts) if k in gold), None)
         rows.append({
             "id": q["id"], "question": q["question"], "answerable": q["answerable"],
-            "n_gold": len(gold), "rewritten": rewritten if rewrite else None, "reason": reason,
-            "top1": round(ranked[0]["distance"], 3),
+            "n_gold": len(gold), "rewritten": rw["query"] if rewrite else None,
+            "in_scope": rw["in_scope"], "reason": reason, "top1": round(ranked[0]["distance"], 4),
             "hit": any(g in top5 for g in gold), "all_hit": all(g in top5 for g in gold),
             "rank": rank, "top3": [f"{k[0]} {k[1]}({d:.3f})" for k, d in arts[:3]],
         })
@@ -67,12 +72,30 @@ def summarize(rows):
     return {
         "recall5": round(sum(r["hit"] for r in ans) / len(ans), 3),
         "mrr": round(mean(1 / r["rank"] if r["rank"] else 0 for r in ans), 3),
-        "refuse_ok": sum(r["reason"] is not None for r in ref),
+        "refuse_ok": f"{sum(r['reason'] is not None for r in ref)}/{len(ref)}",
         "false_refuse": {"out_of_scope": sum(r["reason"] == "out_of_scope" for r in ans),
-                         "too_far": sum(r["reason"] == "too_far" for r in ans)},
+                         "too_far": sum(r["reason"] == "too_far" for r in ans), "n": len(ans)},
         "all_gold_top5": f"{sum(r['all_hit'] for r in multi)}/{len(multi)}",
         "dist_answerable": dist_stats(ans), "dist_refuse": dist_stats(ref),
     }
+
+
+def is_refused(r, t):
+    # 범위 밖 판정은 그대로, 거리 기준(MAX_DISTANCE)만 t로 바꿔서 본다
+    return (not r["in_scope"]) or r["top1"] > t
+
+
+def sweep(rows):
+    # dev 전용: 후보별 거절 정확도·오거절, 균형 = (거절 정확도 + 통과율) / 2
+    ans = [r for r in rows if r["answerable"]]
+    ref = [r for r in rows if not r["answerable"]]
+    out = []
+    for t in CANDIDATES:
+        ok = sum(is_refused(r, t) for r in ref)
+        false = sum(is_refused(r, t) for r in ans)
+        out.append({"t": t, "refuse_ok": f"{ok}/{len(ref)}", "false_refuse": f"{false}/{len(ans)}",
+                    "balance": round((ok / len(ref) + 1 - false / len(ans)) / 2, 3)})
+    return out
 
 
 # ───────── 답변 평가 ─────────
@@ -107,9 +130,8 @@ def eval_answers(conn, questions):
             item.update(answer=f"(거절: {res['refuse_reason']})", sources=[], cites=[])
         else:
             retrieved = {(s["law"], re.match(r"제\d+조(?:의\d+)?", s["article"]).group()) for s in res["sources"]}
-            cites = parse_cites(res["answer"])
             checked = []
-            for law, art, hang, raw in cites:
+            for law, art, hang, raw in parse_cites(res["answer"]):
                 ok = (law, art) in retrieved and (hang is None or has_paragraph(conn, law, art, hang))
                 checked.append({"cite": raw, "law": law, "ok": ok})
             total += len(checked)
@@ -140,32 +162,16 @@ def write_answers_md(per_q, path):
 
 # ───────── 출력 ─────────
 def show(name, s):
-    print(f"[{name}] Recall@5 {s['recall5']:.3f} | MRR {s['mrr']:.3f} | 거절 {s['refuse_ok']}/4 | "
-          f"오거절 {sum(s['false_refuse'].values())}/16 (out_of_scope {s['false_refuse']['out_of_scope']}, "
-          f"too_far {s['false_refuse']['too_far']}) | 정답 전부 상위5(1·7·8·11번) {s['all_gold_top5']}")
+    f = s["false_refuse"]
+    print(f"[{name}] Recall@5 {s['recall5']:.3f} | MRR {s['mrr']:.3f} | 거절 {s['refuse_ok']} | "
+          f"오거절 {f['out_of_scope'] + f['too_far']}/{f['n']} (out_of_scope {f['out_of_scope']}, "
+          f"too_far {f['too_far']}) | 정답 전부 상위5 {s['all_gold_top5']}")
     for k, label in (("dist_answerable", "답할 질문"), ("dist_refuse", "거절할 질문")):
         d = s[k]
         print(f"   1위 거리 {label}: 최소 {d['min']:.3f} / 최대 {d['max']:.3f} / 평균 {d['mean']:.3f}")
 
 
-def main():
-    questions = json.load(open(HERE / "questions.json", encoding="utf-8"))
-    answerable = [q for q in questions if q["answerable"]]
-    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-        register_vector(conn)
-        log_before = conn.execute("SELECT count(*) FROM query_log").fetchone()[0]
-        result = {"max_distance": rag.MAX_DISTANCE}
-        for name, rewrite in (("v1", False), ("v2", True)):
-            rows = eval_search(conn, questions, rewrite)
-            result[name] = {"summary": summarize(rows), "per_question": rows}
-        ans = eval_answers(conn, answerable)
-        result["answers_v2"] = ans
-        log_after = conn.execute("SELECT count(*) FROM query_log").fetchone()[0]
-
-    print(f"MAX_DISTANCE = {rag.MAX_DISTANCE}\n")
-    for name in ("v1", "v2"):
-        show(name, result[name]["summary"])
-    print()
+def show_misses(result):
     for name in ("v1", "v2"):                     # 틀린 질문
         for r in result[name]["per_question"]:
             if r["answerable"] and not r["hit"]:
@@ -174,16 +180,51 @@ def main():
                 print(f"거절 실패[{name}]: #{r['id']} {r['question']} → " + ", ".join(r["top3"]))
             if r["answerable"] and r["reason"]:
                 print(f"오거절[{name}]({r['reason']}): #{r['id']} {r['question']} → 1위 거리 {r['top1']}")
-    print(f"\n[답변 v2] 인용 정확도 {ans['cites_correct']}/{ans['cites_total']} = {ans['accuracy']} | "
-          f"인용 없는 답변 {ans['no_cite_answers']}개 | 거절된 답변 {ans['refused']}개")
-    for r in ans["per_question"]:
-        for c in r["cites"]:
-            if not c["ok"]:
-                print(f"   틀린 인용: #{r['id']} {c['cite']}")
-    print(f"query_log 행 수: 평가 전 {log_before} → 평가 후 {log_after}")
 
-    (HERE / "results_v2.2.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    write_answers_md(ans["per_question"], HERE / "answers_v2.2.md")
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--set", choices=["dev", "test"], default="test")
+    args = ap.parse_args()
+    fname = "dev.json" if args.set == "dev" else "questions.json"
+    questions = json.load(open(HERE / fname, encoding="utf-8"))
+
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        register_vector(conn)
+        log_before = conn.execute("SELECT count(*) FROM query_log").fetchone()[0]
+        result = {"set": args.set, "max_distance": rag.MAX_DISTANCE, "note": NOTE}
+        for name, rewrite in (("v1", False), ("v2", True)):
+            rows = eval_search(conn, questions, rewrite)
+            result[name] = {"summary": summarize(rows), "per_question": rows}
+            if args.set == "dev":                 # 후보 비교는 dev에서만
+                result[name]["sweep"] = sweep(rows)
+        if args.set == "test":                    # 답변 생성은 test에서만
+            result["answers_v2"] = eval_answers(conn, [q for q in questions if q["answerable"]])
+        log_after = conn.execute("SELECT count(*) FROM query_log").fetchone()[0]
+
+    print(f"평가 셋: {args.set} ({len(questions)}개) | MAX_DISTANCE = {rag.MAX_DISTANCE}\n{NOTE}\n")
+    for name in ("v1", "v2"):
+        show(name, result[name]["summary"])
+    print()
+    show_misses(result)
+    if args.set == "dev":
+        for name in ("v1", "v2"):
+            print(f"\n[dev 후보 비교 {name}] MAX_DISTANCE | 거절 정확도 | 오거절 | 균형")
+            for s in result[name]["sweep"]:
+                print(f"   {s['t']:.2f} | {s['refuse_ok']} | {s['false_refuse']} | {s['balance']}")
+        out = HERE / "results_dev.json"
+    else:
+        ans = result["answers_v2"]
+        print(f"\n[답변 v2] 인용 정확도 {ans['cites_correct']}/{ans['cites_total']} = {ans['accuracy']} | "
+              f"인용 없는 답변 {ans['no_cite_answers']}개 | 거절된 답변 {ans['refused']}개")
+        for r in ans["per_question"]:
+            for c in r["cites"]:
+                if not c["ok"]:
+                    print(f"   틀린 인용: #{r['id']} {c['cite']}")
+        write_answers_md(ans["per_question"], HERE / "answers_v2.2.md")
+        out = HERE / "results_v2.2.json"
+    print(f"query_log 행 수: 평가 전 {log_before} → 평가 후 {log_after}")
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
