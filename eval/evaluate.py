@@ -27,20 +27,21 @@ CITE = re.compile(rf"(?:(?P<law>{LAWS})\s*)?(?P<art>제\d+조(?:의\d+)?)(?:\([^
 def retrieve(conn, question, rewrite):
     # answer()와 같은 검색·거절 규칙. 거절 여부와 상관없이 검색 품질을 보려고 항상 검색한다
     rw = rag.rewrite_query(question) if rewrite else {"in_scope": True, "query": question}
-    ranked = rag.search_multi(conn, rag.search_texts(question, rw["query"], rewrite), k=50)
+    # RRF 후보 전체(문장마다 상위 10개 → 최대 20개)의 순위를 본다. MRR은 이 안에서만 계산된다
+    ranked, closest = rag.search_multi(conn, rag.search_texts(question, rw["query"], rewrite), k=20)
     if not rw["in_scope"]:
         reason = "out_of_scope"
-    elif ranked[0]["distance"] > rag.MAX_DISTANCE:
+    elif closest > rag.MAX_DISTANCE:
         reason = "too_far"
     else:
         reason = None
-    return rw, ranked, reason
+    return rw, ranked, closest, reason
 
 
 def eval_search(conn, questions, rewrite):
     rows = []
     for q in questions:
-        rw, ranked, reason = retrieve(conn, q["question"], rewrite)
+        rw, ranked, closest, reason = retrieve(conn, q["question"], rewrite)
         gold = [tuple(g) for g in q["gold"]]
         arts, seen = [], set()                      # 조문 단위 순위 (같은 조문 조각은 한 번만)
         for c in ranked:
@@ -53,7 +54,7 @@ def eval_search(conn, questions, rewrite):
         rows.append({
             "id": q["id"], "question": q["question"], "answerable": q["answerable"],
             "n_gold": len(gold), "rewritten": rw["query"] if rewrite else None,
-            "in_scope": rw["in_scope"], "reason": reason, "top1": round(ranked[0]["distance"], 4),
+            "in_scope": rw["in_scope"], "reason": reason, "top1": round(closest, 4),
             "hit": any(g in top5 for g in gold), "all_hit": all(g in top5 for g in gold),
             "rank": rank, "top3": [f"{k[0]} {k[1]}({d:.3f})" for k, d in arts[:3]],
         })
