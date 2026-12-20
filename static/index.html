@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20대 자취·알바 생활 법률 도우미</title>
+<style>
+  body { font-family: -apple-system, "Malgun Gothic", sans-serif; background: #f5f6f8; color: #222; margin: 0; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 1.4rem; margin: 0 0 6px; }
+  .desc { color: #666; font-size: .9rem; margin: 0 0 16px; }
+  .examples button { background: #fff; border: 1px solid #ccd; border-radius: 16px; padding: 6px 12px;
+                     margin: 0 6px 6px 0; cursor: pointer; font-size: .85rem; }
+  textarea { width: 100%; box-sizing: border-box; height: 90px; padding: 10px; font-size: 1rem;
+             border: 1px solid #ccd; border-radius: 8px; resize: vertical; font-family: inherit; }
+  #ask { width: 100%; margin-top: 8px; padding: 12px; font-size: 1rem; border: 0; border-radius: 8px;
+         background: #2563eb; color: #fff; cursor: pointer; }
+  #ask:disabled { background: #9db4e8; cursor: wait; }
+  .box { margin-top: 16px; padding: 14px; border-radius: 8px; background: #fff; border: 1px solid #dde; }
+  .box.refuse { background: #eee; border-color: #ccc; }
+  .box.warn { background: #fff7d6; border-color: #f0d870; }
+  .answer { white-space: pre-wrap; line-height: 1.6; }
+  .hint { margin-top: 8px; font-size: .85rem; color: #555; }
+  ul { padding-left: 18px; font-size: .9rem; }
+  .badge { background: #f59e0b; color: #fff; border-radius: 4px; padding: 1px 6px; font-size: .75rem; margin-left: 4px; }
+  .disclaimer { margin-top: 16px; font-size: .8rem; color: #777; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>20대 자취·알바 생활 법률 도우미</h1>
+  <p class="desc">근로기준법·주택임대차보호법·최저임금법·근로자퇴직급여 보장법을 근거로 안내합니다.</p>
+
+  <div class="examples">
+    <button type="button">사장님이 내일부터 나오지 말래요</button>
+    <button type="button">전세 계약 끝났는데 보증금을 안 돌려줘요</button>
+    <button type="button">주 15시간 넘게 일하면 주휴수당 받나요?</button>
+  </div>
+
+  <textarea id="q" maxlength="500" placeholder="궁금한 상황을 적어 주세요 (Ctrl+Enter로 전송)"></textarea>
+  <button id="ask" type="button">질문하기</button>
+
+  <div id="status" class="hint" hidden></div>
+  <div id="result" hidden></div>
+  <p class="disclaimer" id="disclaimer">※ 이 답변은 법률 자문이 아니며, 정확한 판단은 전문가와 상담하세요.</p>
+</main>
+
+<script>
+const q = document.getElementById("q");
+const btn = document.getElementById("ask");
+const statusEl = document.getElementById("status");
+const result = document.getElementById("result");
+const disclaimer = document.getElementById("disclaimer");
+
+// 예시 질문 버튼: 입력창에 채우기
+document.querySelectorAll(".examples button").forEach(b => {
+  b.onclick = () => { q.value = b.textContent; q.focus(); };
+});
+q.addEventListener("keydown", e => { if (e.ctrlKey && e.key === "Enter") send(); });
+btn.onclick = send;
+
+// 요소 만들기 (텍스트는 항상 textContent로 넣는다 → XSS 방지)
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function showError() {
+  result.replaceChildren(el("div", "box warn", "잠시 후 다시 시도해 주세요."));
+  result.hidden = false;
+}
+
+function render(data) {
+  result.replaceChildren();
+  const refused = data.refused && data.refuse_reason !== "insufficient";
+  const insufficient = data.refuse_reason === "insufficient";
+
+  if (refused) {                                   // 범위 밖 / 너무 먼 질문 → 회색 안내
+    const box = el("div", "box refuse");
+    box.append(el("div", "answer", data.answer),
+               el("div", "hint", "근로·임대차·최저임금·퇴직금 관련 질문에만 답할 수 있어요"));
+    result.append(box);
+  } else {                                         // 정상 답변 / 근거 부족(노란 박스)
+    result.append(el("div", insufficient ? "box warn" : "box", ""));
+    result.firstChild.append(el("div", "answer", data.answer));
+  }
+
+  if (data.sources.length) {                       // 출처 목록 (근거 부족일 때도 그대로 표시)
+    const box = el("div", "box");
+    box.append(el("strong", "", "참고한 조문"));
+    const ul = el("ul");
+    data.sources.forEach(s => {
+      const li = el("li", "", `${s.law} ${s.article}${s.paragraph_no || ""} · 관련도 ${s.relevance}%`);
+      if (s.is_pending) li.append(el("span", "badge", "시행 예정"));
+      ul.append(li);
+    });
+    box.append(ul);
+    result.append(box);
+  }
+  disclaimer.textContent = data.disclaimer;
+  result.hidden = false;
+}
+
+async function send() {
+  const question = q.value.trim();
+  if (question.length < 2 || btn.disabled) return;
+  btn.disabled = true;
+  result.hidden = true;
+  statusEl.textContent = "관련 조문을 찾는 중… (보통 3~5초)";
+  statusEl.hidden = false;
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    if (!res.ok) throw new Error(res.status);      // 503·422 등
+    render(await res.json());
+  } catch (e) {
+    showError();
+  } finally {
+    btn.disabled = false;
+    statusEl.hidden = true;
+  }
+}
+</script>
+</body>
+</html>
