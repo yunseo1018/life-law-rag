@@ -1,5 +1,7 @@
 # 20대 자취·알바생 생활 법률 RAG 챗봇
 
+[![test](https://github.com/yunseo1018/life-law-rag/actions/workflows/test.yml/badge.svg)](https://github.com/yunseo1018/life-law-rag/actions/workflows/test.yml)
+
 알바·자취 중에 겪는 근로·임대차 문제를, 실제 법 조문을 근거로 찾아 쉬운 말로 안내하는 로컬 실행 RAG 챗봇입니다.
 
 ## 만든 이유
@@ -109,6 +111,7 @@ uvicorn app:app --reload                 # http://127.0.0.1:8000, API 문서는 
 - `fetch_laws.py`는 법령 5개를 이름으로 검색해 이름·종류가 정확히 일치하는 법령의 본문 JSON을 `data/raw/`에 저장합니다. Open API는 등록한 IP에서만 호출할 수 있어서, 미등록 IP에서는 안내 메시지를 출력하고 종료합니다. 이미 받은 파일은 건너뜁니다(`--force`로 다시 받기).
 - 본문 API는 공포됐지만 아직 시행 전인 조항까지 함께 주고, 시행일 옵션으로도 걸러지지 않습니다. 그래서 수집 때는 그대로 저장하고 `ingest.py`가 "시행 예정" 표시로 처리합니다.
 - 관리자 API 예: `curl -H "X-Admin-Key: <키>" "http://127.0.0.1:8000/api/logs?limit=20"`
+- 테스트 실행: `pip install -r requirements-dev.txt` 후 `pytest` (Ollama·DB 없이 동작, GitHub Actions에서도 같은 명령을 실행)
 - 평가: `python eval/evaluate.py --set dev` (검증 셋), `python eval/run_test2.py <v2.2 코드 폴더>` (test2 비교 측정)
 
 ## 평가 결과
