@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS query_log (
     retrieved_ids INT[],                 -- 검색된 chunk id (가까운 순)
     min_dist      REAL,                  -- 가장 가까운 거리
     refused       BOOLEAN NOT NULL,      -- 근거가 없어 거절했는지
-    refuse_reason TEXT,                  -- 'out_of_scope' / 'too_far' / NULL
+    refuse_reason TEXT,                  -- 'out_of_scope' / 'too_far' / 'insufficient' / NULL
     answer        TEXT,                  -- 거절이면 NULL
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
