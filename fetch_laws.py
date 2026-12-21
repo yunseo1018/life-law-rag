@@ -1,6 +1,7 @@
 """법령 수집: 국가법령정보 Open API에서 법령 5개 본문 JSON을 받아 data/raw/에 저장한다.
-실행: python fetch_laws.py            (이미 받은 파일은 건너뜀)
-      python fetch_laws.py --force    (다시 받아서 덮어씀)
+실행: python fetch_laws.py                       (이미 받은 파일은 건너뜀)
+      python fetch_laws.py --force               (다시 받아서 덮어씀)
+      python fetch_laws.py --out data/raw_check  (저장 폴더 바꾸기: 기존 파일과 비교할 때)
 주의: API는 서버 IP를 등록한 곳에서만 호출된다 (등록 IP 환경에서만 실행).
 
 확인된 사실 (본문 API)
@@ -17,9 +18,10 @@ from dotenv import load_dotenv
 load_dotenv()
 OC = os.environ["LAW_OC"]                       # 인증키: 코드에 쓰지 않고, 출력도 하지 않는다
 BASE = "http://www.law.go.kr/DRF"
-OUT = Path("data/raw")
+OUT = Path(sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else "data/raw")
 LAWS = [("근로기준법", "법률"), ("근로자퇴직급여 보장법", "법률"), ("주택임대차보호법", "법률"),
-        ("최저임금법", "법률"), ("최저임금법 시행령", "대통령령")]   # (법령명, 법령 종류)
+        ("최저임금법", "법률"), ("최저임금법 시행령", "대통령령"),
+        ("근로기준법 시행령", "대통령령"), ("주택임대차보호법 시행령", "대통령령")]   # (법령명, 법령 종류)
 
 
 def call(page, **params):
