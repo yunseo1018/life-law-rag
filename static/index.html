@@ -3,140 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>20대 자취·알바 생활 법률 도우미</title>
+<title>법률 도우미 - 20대 자취·알바 생활 법률</title>
 <style>
   :root {
-    --bg: #F2F4F6; --card: #FFFFFF; --primary: #3182F6; --primary-hover: #1B64DA;
-    --title: #191F28; --text: #333D4B; --sub: #8B95A1; --line: #E5E8EB;
-    --refuse-bg: #F2F4F6; --refuse-text: #4E5968;
-    --warn-bg: #FFF8E6; --warn-line: #FFB800;
-    --badge-bg: #FFF0F0; --badge-text: #F04452;
-    --error-bg: #FFF0F0; --error-text: #D22030;
-    --skeleton: #E5E8EB; --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    --bg: #F4F5F9; --card: #FFFFFF; --primary: #3182F6; --primary-hover: #1B64DA; --primary-off: #C9DCFB;
+    --title: #191F28; --text: #333D4B; --sub: #6B7684; --line: #E5E8EB; --soft: #F7F8FA;
+    --glass: rgba(255, 255, 255, .6); --shadow: 0 2px 12px rgba(25, 31, 40, .06);
+    --warn-bg: #FFF8E6; --warn-line: #FFB800; --badge-bg: #FFF0F0; --badge-text: #F04452;
+    --error-bg: #FFF0F0; --error-text: #D22030; --skeleton: #E5E8EB;
+    --grad1: #D6F2EF; --grad2: #F1E1F4;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #17171C; --card: #2A2A33; --primary: #4593FC; --primary-hover: #6AA8FD;
-      --title: #F9FAFB; --text: #D1D6DB; --sub: #8B95A1; --line: #3C3C47;
-      --refuse-bg: #3A3A45; --refuse-text: #C9CDD2;
-      --warn-bg: #3A3220; --warn-line: #FFB800;
-      --badge-bg: #4A2428; --badge-text: #FF8A94;
-      --error-bg: #4A2428; --error-text: #FF8A94;
-      --skeleton: #3C3C47; --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      --bg: #17171C; --card: #2A2A33; --primary: #4593FC; --primary-hover: #6AA8FD; --primary-off: #34507E;
+      --title: #F9FAFB; --text: #D1D6DB; --sub: #9AA3AE; --line: #3C3C47; --soft: #33333D;
+      --glass: rgba(42, 42, 51, .7); --shadow: 0 2px 12px rgba(0, 0, 0, .4);
+      --warn-bg: #3A3220; --badge-bg: #4A2428; --badge-text: #FF8A94;
+      --error-bg: #4A2428; --error-text: #FF8A94; --skeleton: #3C3C47;
+      --grad1: #1E3A38; --grad2: #3A2B40;
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5;
-         font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 24px 16px calc(var(--composer-h, 150px) + 24px); }
+  body { margin: 0; color: var(--text); line-height: 1.5; min-height: 100vh;
+         font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+         background: radial-gradient(120% 55% at 0% 0%, var(--grad1) 0%, transparent 62%),
+                     radial-gradient(90% 50% at 100% 18%, var(--grad2) 0%, transparent 62%), var(--bg);
+         background-attachment: fixed; }
+  main { max-width: 760px; margin: 0 auto; padding: 0 16px calc(var(--composer-h, 130px) + 24px); }
   button { font-family: inherit; cursor: pointer; }
   :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
   /* 헤더 */
-  header { padding: 8px 4px 20px; }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand svg { width: 28px; height: 28px; color: var(--primary); flex: none; }
-  h1 { font-size: 1.25rem; margin: 0; color: var(--title); }
-  .subtitle { margin: 8px 0 12px; color: var(--sub); font-size: .92rem; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tag { background: var(--card); color: var(--sub); border-radius: 8px; padding: 3px 9px; font-size: .78rem; }
+  header { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; padding: 14px 0 8px; }
+  .brand { color: var(--title); display: flex; }
+  .brand svg { width: 26px; height: 26px; }
+  .title { text-align: center; font-size: 18px; font-weight: 700; color: var(--title); }
+  .title small { font-size: 12px; font-weight: 500; color: var(--sub); margin-left: 4px; }
+  .info-btn { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--sub); justify-self: end;
+              display: flex; align-items: center; justify-content: center; }
+  .info-btn:hover { background: var(--glass); }
+  #info { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); padding: 18px 20px; margin: 4px 0 8px; font-size: .88rem; }
+  #info h2 { margin: 0 0 8px; font-size: .9rem; color: var(--title); }
+  #info ul { margin: 0 0 12px; padding-left: 18px; }
+  #info p { margin: 0; color: var(--sub); }
 
-  /* 빈 화면: 예시 카드 */
-  .examples { display: grid; gap: 12px; margin-top: 8px; }
-  .example { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%;
-             background: var(--card); border: 0; border-radius: 20px; padding: 18px 20px;
-             box-shadow: var(--shadow); color: var(--text); transition: transform .12s; }
-  .example:hover { transform: translateY(-2px); }
-  .example .icon { font-size: 1.7rem; }
-  .example .cat { display: block; font-size: .78rem; color: var(--primary); font-weight: 600; }
-  .example .q { display: block; font-size: 1rem; color: var(--title); }
+  /* 첫 화면 */
+  .welcome { padding-top: 28px; }
+  .welcome h1 { font-size: 28px; font-weight: 800; line-height: 1.3; margin: 0 0 12px; color: var(--title); }
+  .welcome .desc { font-size: 15px; color: #4E5968; margin: 0 0 24px; }
+  @media (prefers-color-scheme: dark) { .welcome .desc { color: var(--sub); } }
+  .pills { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .pill { display: inline-flex; align-items: center; gap: 12px; height: 52px; max-width: 100%; padding: 0 20px 0 16px; border: 0;
+          border-radius: 999px; background: var(--card); color: var(--title); font-size: 15px; box-shadow: var(--shadow);
+          transition: transform .12s; text-align: left; }
+  .pill:hover { transform: translateY(-2px); }
+  .pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trust { display: flex; align-items: center; gap: 10px; margin-top: 24px; padding: 14px 16px; border-radius: 16px;
+           background: var(--glass); color: var(--text); font-size: 14px; }
+  .trust svg { color: var(--primary); }
 
   /* 대화 */
-  #chat { display: flex; flex-direction: column; gap: 16px; }
-  .user { align-self: flex-end; max-width: 85%; background: var(--primary); color: #fff;
-          border-radius: 20px 20px 6px 20px; padding: 12px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .card { background: var(--card); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }
+  #chat { display: flex; flex-direction: column; gap: 18px; padding-top: 8px; }
+  .user { align-self: flex-end; max-width: 85%; background: var(--primary); color: #fff; border-radius: 20px 20px 6px 20px;
+          padding: 12px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .who { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 8px; }
+  .who i { width: 26px; height: 26px; border-radius: 50%; background: var(--card); color: var(--primary); box-shadow: var(--shadow);
+           display: flex; align-items: center; justify-content: center; }
+  .who svg.ic { width: 15px; height: 15px; }
+  .card { background: var(--card); border-radius: 24px; padding: 22px 20px; box-shadow: var(--shadow); }
   .answer { white-space: pre-wrap; line-height: 1.7; overflow-wrap: anywhere; color: var(--title); }
   .notice { border-radius: 12px; padding: 14px 16px; white-space: pre-wrap; line-height: 1.6; }
-  .notice.refuse { background: var(--refuse-bg); color: var(--refuse-text); }
   .notice.warn { background: var(--warn-bg); color: var(--title); border-left: 4px solid var(--warn-line); }
   .notice.error { background: var(--error-bg); color: var(--error-text); }
-  .notice small { display: block; margin-top: 6px; opacity: .85; }
   .retry { margin-top: 10px; background: var(--primary); color: #fff; border: 0; border-radius: 12px; padding: 8px 16px; }
   .retry:hover { background: var(--primary-hover); }
 
+  /* 거절 카드 */
+  .refuse-card { text-align: center; padding: 28px 20px; }
+  .refuse-card svg { width: 36px; height: 36px; color: #8B95A1; }
+  .refuse-card h3 { margin: 10px 0 6px; font-size: 17px; color: var(--title); }
+  .refuse-card p { margin: 0; color: var(--sub); font-size: 14px; white-space: pre-wrap; }
+  .more { margin: 14px 4px 0; font-size: 13px; font-weight: 600; color: var(--sub); }
+
   /* 근거 조문 */
   .sources { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .sources h2 { margin: 0 0 8px; font-size: .85rem; color: var(--sub); font-weight: 600; }
-  .src { padding: 8px 0; }
-  .src + .src { border-top: 1px solid var(--line); }
-  .src-row { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--text); }
-  .src-name { flex: 1; overflow-wrap: anywhere; }
-  .src-pct { color: var(--sub); font-size: .82rem; flex: none; }
-  .badge { background: var(--badge-bg); color: var(--badge-text); border-radius: 6px; padding: 1px 7px; font-size: .72rem; flex: none; }
-  .bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .sources-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .sources-head strong { font-size: 14px; color: var(--title); }
+  .sources-head span { font-size: 12px; color: var(--sub); }
+  .src { background: var(--soft); border-radius: 14px; padding: 12px 14px; }
+  .src + .src { margin-top: 8px; }
+  .src summary { list-style: none; cursor: pointer; }
+  .src summary::-webkit-details-marker { display: none; }
+  .src-law { font-size: 12px; color: var(--sub); }
+  .src-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .src-name { flex: 1; font-weight: 700; color: var(--title); overflow-wrap: anywhere; font-size: 15px; }
+  .src-pct { font-size: 13px; color: var(--sub); flex: none; }
+  .badge { background: var(--badge-bg); color: var(--badge-text); border-radius: 6px; padding: 1px 7px; font-size: 11px; flex: none; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--primary); border-radius: 2px; }
-  details summary { cursor: pointer; list-style: none; }
-  details summary::-webkit-details-marker { display: none; }
-  details summary .src-name::before { content: "▸ "; color: var(--sub); }
-  details[open] summary .src-name::before { content: "▾ "; }
-  .src-body { margin-top: 8px; padding: 10px 12px; background: var(--bg); border-radius: 12px;
-              white-space: pre-wrap; font-size: .85rem; line-height: 1.6; }
+  .chev { width: 16px; height: 16px; flex: none; color: var(--sub); transition: transform .15s; }
+  details[open] .chev { transform: rotate(180deg); }
+  .src-body { margin-top: 10px; padding: 10px 12px; background: var(--card); border-radius: 10px; white-space: pre-wrap; font-size: 13px; line-height: 1.6; }
 
-  /* 로딩 스켈레톤 */
-  .skeleton i { display: block; height: 14px; border-radius: 7px; background: var(--skeleton);
-                margin-bottom: 10px; animation: pulse 1.4s ease-in-out infinite; }
+  /* 로딩 */
+  .skeleton i { display: block; height: 14px; border-radius: 7px; background: var(--skeleton); margin-bottom: 10px; animation: pulse 1.4s ease-in-out infinite; }
   .skeleton i:nth-child(2) { width: 90%; } .skeleton i:nth-child(3) { width: 65%; }
   @keyframes pulse { 50% { opacity: .45; } }
-  @media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } .example { transition: none; } }
-  .loading-text { color: var(--sub); font-size: .85rem; margin-top: 4px; }
+  @media (prefers-reduced-motion: reduce) { .skeleton i, .pill, .chev { animation: none; transition: none; } }
+  .loading-text { color: var(--sub); font-size: 13px; margin-top: 4px; }
 
-  /* 하단 고정 입력창 */
-  .composer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); padding: 8px 16px 16px; }
+  /* 하단 입력창 */
+  .composer { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px 16px 16px;
+              background: linear-gradient(to top, var(--bg) 55%, transparent); }
   .composer-inner { max-width: 760px; margin: 0 auto; }
-  .disclaimer { font-size: .74rem; color: var(--sub); margin: 0 4px 6px; }
-  .input-row { display: flex; align-items: flex-end; gap: 8px; background: var(--card); border-radius: 20px;
-               box-shadow: var(--shadow); padding: 8px 8px 8px 16px; }
-  textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: var(--title);
-             font: inherit; font-size: 1rem; line-height: 1.5; max-height: 7.5em; padding: 6px 0; }
+  .disclaimer { font-size: 11px; color: var(--sub); margin: 0 8px 6px; }
+  .input-row { display: flex; align-items: flex-end; gap: 8px; background: var(--card); border-radius: 28px; box-shadow: var(--shadow);
+               padding: 8px 8px 8px 20px; }
   .input-row:focus-within { outline: 3px solid var(--primary); outline-offset: -1px; }
-  .count { font-size: .72rem; color: var(--sub); align-self: flex-end; padding-bottom: 12px; }
-  #send { width: 40px; height: 40px; flex: none; border: 0; border-radius: 12px; background: var(--primary);
-          color: #fff; display: flex; align-items: center; justify-content: center; }
+  textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: var(--title); font: inherit;
+             font-size: 16px; line-height: 1.5; max-height: 7.5em; padding: 8px 0; }
+  .count { font-size: 11px; color: var(--sub); align-self: flex-end; padding-bottom: 14px; }
+  #send { width: 42px; height: 42px; flex: none; border: 0; border-radius: 50%; background: var(--primary); color: #fff;
+          display: flex; align-items: center; justify-content: center; }
   #send:hover:not(:disabled) { background: var(--primary-hover); }
-  #send:disabled { background: var(--line); color: var(--sub); cursor: not-allowed; }
-  #send svg { width: 20px; height: 20px; }
+  #send:disabled { background: var(--primary-off); cursor: not-allowed; }
+  #send svg { width: 20px; height: 20px; stroke-width: 2.2; }
   [hidden] { display: none !important; }
-  @media (max-width: 480px) { .card { padding: 18px; } .user { max-width: 92%; } }
+  @media (max-width: 480px) { .card { padding: 20px 16px; } .user { max-width: 92%; } .welcome h1 { font-size: 26px; } }
 </style>
 </head>
 <body>
 <main>
   <header>
     <div class="brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0L5 7zM19 7l-3 7a3.5 3.5 0 0 0 6 0L19 7z"/></svg>
-      <h1>20대 자취·알바 생활 법률 도우미</h1>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0L5 7zM19 7l-3 7a3.5 3.5 0 0 0 6 0L19 7z"/></svg>
     </div>
-    <p class="subtitle">궁금한 상황을 적으면 관련 법 조문을 찾아 쉽게 알려드려요.</p>
-    <div class="tags">
-      <span class="tag">근로기준법</span><span class="tag">주택임대차보호법</span>
-      <span class="tag">최저임금법</span><span class="tag">근로자퇴직급여 보장법</span>
-    </div>
+    <div class="title">법률 도우미<small>Beta</small></div>
+    <button type="button" class="info-btn" id="infoBtn" aria-label="다루는 법과 데이터 출처 보기" aria-expanded="false" aria-controls="info">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    </button>
   </header>
 
-  <section id="empty" class="examples" aria-label="예시 질문">
-    <button type="button" class="example" data-q="사장님이 내일부터 나오지 말래요">
-      <span class="icon" aria-hidden="true">💼</span>
-      <span><span class="cat">근로</span><span class="q">사장님이 내일부터 나오지 말래요</span></span>
-    </button>
-    <button type="button" class="example" data-q="전세 계약 끝났는데 보증금을 안 돌려줘요">
-      <span class="icon" aria-hidden="true">🏠</span>
-      <span><span class="cat">임대차</span><span class="q">전세 계약 끝났는데 보증금을 안 돌려줘요</span></span>
-    </button>
-    <button type="button" class="example" data-q="주 15시간 넘게 일하면 주휴수당 받나요?">
-      <span class="icon" aria-hidden="true">💰</span>
-      <span><span class="cat">임금</span><span class="q">주 15시간 넘게 일하면 주휴수당 받나요?</span></span>
-    </button>
+  <section id="info" hidden aria-label="안내">
+    <h2>다루는 법 7개</h2>
+    <ul>
+      <li>근로기준법, 근로기준법 시행령</li>
+      <li>근로자퇴직급여 보장법</li>
+      <li>주택임대차보호법, 주택임대차보호법 시행령</li>
+      <li>최저임금법, 최저임금법 시행령</li>
+    </ul>
+    <p>데이터 출처: 국가법령정보센터 Open API (법령 조문만 사용, 판례는 다루지 않아요). 이 답변은 법률 자문이 아니에요.</p>
+  </section>
+
+  <section id="empty" class="welcome" aria-label="시작">
+    <h1>반가워요!<br>어떤 일로 고민이세요?</h1>
+    <p class="desc">알바·자취하며 생긴 일을 편하게 적어주세요. 관련 법 조문을 찾아 쉽게 알려드려요.</p>
+    <div class="pills">
+      <button type="button" class="pill example" data-q="사장님이 내일부터 나오지 말래요">
+        <svg class="ic" viewBox="0 0 24 24" style="color:#3182F6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+        <span>사장님이 내일부터 나오지 말래요</span></button>
+      <button type="button" class="pill example" data-q="계약 끝났는데 보증금을 안 돌려줘요">
+        <svg class="ic" viewBox="0 0 24 24" style="color:#0A9C86" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>
+        <span>계약 끝났는데 보증금을 안 돌려줘요</span></button>
+      <button type="button" class="pill example" data-q="주 15시간 넘게 일하면 주휴수당 받나요?">
+        <svg class="ic" viewBox="0 0 24 24" style="color:#E08A00" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 8l4 5 4-5M8 13h8M8 16h8M12 13v5"/></svg>
+        <span>주 15시간 넘게 일하면 주휴수당 받나요?</span></button>
+      <button type="button" class="pill example" data-q="알바도 근로계약서 써야 하나요?">
+        <svg class="ic" viewBox="0 0 24 24" style="color:#6E56CF" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
+        <span>알바도 근로계약서 써야 하나요?</span></button>
+    </div>
+    <div class="trust">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg>
+      모든 답변에 근거 조문과 원문을 함께 보여드려요
+    </div>
   </section>
 
   <div id="chat" aria-live="polite"></div>
@@ -149,7 +189,7 @@
       <textarea id="q" rows="1" maxlength="500" aria-label="질문 입력" placeholder="궁금한 상황을 적어 주세요"></textarea>
       <span class="count" id="count">0/500</span>
       <button id="send" type="button" aria-label="질문 보내기" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
       </button>
     </div>
   </div>
@@ -162,17 +202,36 @@ const chat = document.getElementById("chat");
 const empty = document.getElementById("empty");
 const count = document.getElementById("count");
 const disclaimer = document.getElementById("disclaimer");
+const infoBtn = document.getElementById("infoBtn");
+const info = document.getElementById("info");
 let busy = false;
 
-// 요소 만들기: 서버에서 온 글자는 항상 textContent로 넣는다 (XSS 방지)
+// 고정 아이콘(내가 쓴 SVG 문자열)만 innerHTML로 넣는다. 서버에서 온 글자는 항상 textContent
+const ICONS = {
+  scale: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3.5 3.5 0 0 0 6 0L5 7zM19 7l-3 7a3.5 3.5 0 0 0 6 0L19 7z"/></svg>',
+  question: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>',
+  chevron: '<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+};
+function icon(name, tag = "span") {
+  const e = document.createElement(tag);
+  e.innerHTML = ICONS[name];
+  return e.firstChild;
+}
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text !== undefined) e.textContent = text;
   return e;
 }
-
 function scrollDown() { window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }
+
+// 헤더 i 버튼: 안내 패널 열고 닫기
+function toggleInfo(open) {
+  info.hidden = !open;
+  infoBtn.setAttribute("aria-expanded", String(open));
+}
+infoBtn.onclick = () => toggleInfo(info.hidden);
+document.addEventListener("keydown", e => { if (e.key === "Escape") toggleInfo(false); });
 
 // 입력창: 자동 높이, 글자 수, 전송 버튼 상태
 function refresh() {
@@ -183,12 +242,10 @@ function refresh() {
 }
 q.addEventListener("input", refresh);
 q.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }   // 한글 조합 중 Enter는 제외
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }   // 한글 조합 중 Enter 제외
 });
 sendBtn.onclick = submit;
 document.querySelectorAll(".example").forEach(b => b.onclick = () => ask(b.dataset.q));
-
-// 하단 입력창 높이만큼 본문 아래 여백 확보
 new ResizeObserver(() => {
   document.documentElement.style.setProperty("--composer-h", document.getElementById("composer").offsetHeight + "px");
 }).observe(document.getElementById("composer"));
@@ -201,70 +258,111 @@ function submit() {
   ask(text);
 }
 
-// 출처 한 줄: 이름 + 관련도 % + 막대 (조문 원문이 응답에 있으면 펼쳐 보기)
-function sourceItem(s) {
+// "제26조(해고의 예고)" → ["제26조", "해고의 예고"]
+function splitArticle(article) {
+  const m = article.match(/^(제\d+조(?:의\d+)?)\((.*)\)$/);
+  return m ? [m[1], m[2]] : [article, ""];
+}
+
+// 출처 한 칸: 작은 법령명 / 굵은 조문 + 관련도 / 막대 (조문 원문이 있으면 펼쳐 보기, 첫 번째만 기본 펼침)
+function sourceItem(s, first) {
+  const [no, title] = splitArticle(s.article);
+  const head = el("div", "src-head");
+  head.append(el("div", "src-law", s.law));
   const row = el("div", "src-row");
-  row.append(el("span", "src-name", `${s.law} ${s.article}${s.paragraph_no || ""}`));
+  row.append(el("span", "src-name", `${no} ${title}${s.paragraph_no ? " " + s.paragraph_no : ""}`.trim()));
   if (s.is_pending) row.append(el("span", "badge", "시행 예정"));
   row.append(el("span", "src-pct", `관련도 ${s.relevance}%`));
+  if (s.content) row.append(icon("chevron"));
   const bar = el("div", "bar");
   const fill = document.createElement("i");
   fill.style.width = `${Math.max(0, Math.min(100, Number(s.relevance) || 0))}%`;
   bar.append(fill);
+  head.append(row, bar);
 
-  const item = el("div", "src");
-  if (s.content) {
-    const d = document.createElement("details");
-    const sum = document.createElement("summary");
-    sum.append(row, bar);
-    d.append(sum, el("div", "src-body", s.content));
-    item.append(d);
-  } else {
-    item.append(row, bar);
-  }
-  return item;
+  if (!s.content) { const box = el("div", "src"); box.append(head); return box; }
+  const d = document.createElement("details");
+  d.className = "src";
+  d.open = first;
+  const sum = document.createElement("summary");
+  sum.append(head);
+  d.append(sum, el("div", "src-body", s.content));
+  return d;
+}
+
+function whoLabel() {
+  const w = el("div", "who");
+  const i = el("i");
+  i.append(icon("scale"));
+  w.append(i, document.createTextNode("법률 도우미"));
+  return w;
+}
+
+function sourcesBox(sources) {
+  const box = el("div", "sources");
+  const head = el("div", "sources-head");
+  head.append(el("strong", "", `근거 조문 ${sources.length}`));
+  if (sources.some(s => s.content)) head.append(el("span", "", "눌러서 원문 보기"));
+  box.append(head);
+  sources.forEach((s, i) => box.append(sourceItem(s, i === 0)));
+  return box;
+}
+
+// 거절 카드: 물음표 아이콘 + 안내, 카드 아래에 답할 수 있는 질문 예시
+function refuseCard(data) {
+  const wrap = el("div");
+  const card = el("div", "card refuse-card");
+  card.append(icon("question"), el("h3", "", "이 질문은 도와드리기 어려워요"),
+              el("p", "", "근로·임대차·최저임금·퇴직금 관련 질문에만 답할 수 있어요"));
+  wrap.append(whoLabel(), card, el("div", "more", "이런 질문은 답할 수 있어요"));
+  const pills = el("div", "pills");
+  pills.style.marginTop = "8px";
+  document.querySelectorAll("#empty .pill").forEach((p, i) => {
+    if (i > 2) return;                                     // 예시 3개
+    const b = el("button", "pill", "");
+    b.type = "button";
+    b.append(el("span", "", p.dataset.q));
+    b.onclick = () => ask(p.dataset.q);
+    pills.append(b);
+  });
+  wrap.append(pills);
+  return wrap;
 }
 
 function answerCard(data) {
+  if (data.refused && data.refuse_reason !== "insufficient") return refuseCard(data);
+  const wrap = el("div");
   const card = el("div", "card");
-  if (data.refuse_reason === "insufficient") {             // 근거 부족: 노란 박스 + 고정 안내문
-    card.append(el("div", "notice warn", data.answer));
-  } else if (data.refused) {                               // 범위 밖·너무 먼 질문: 회색 박스
-    const box = el("div", "notice refuse", data.answer);
-    box.append(el("small", "", "근로·임대차·최저임금·퇴직금 관련 질문에만 답할 수 있어요"));
-    card.append(box);
-  } else {
-    card.append(el("div", "answer", data.answer));
-  }
-  if (data.sources.length) {
-    const box = el("div", "sources");
-    box.append(el("h2", "", "근거 조문"));
-    data.sources.forEach(s => box.append(sourceItem(s)));
-    card.append(box);
-  }
-  return card;
+  if (data.refuse_reason === "insufficient") card.append(el("div", "notice warn", data.answer));   // 근거 부족: 노란 박스
+  else card.append(el("div", "answer", data.answer));
+  if (data.sources.length) card.append(sourcesBox(data.sources));
+  wrap.append(whoLabel(), card);
+  return wrap;
 }
 
 function loadingCard() {
+  const wrap = el("div");
   const card = el("div", "card skeleton");
   card.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
   card.append(el("div", "loading-text", "관련 조문을 찾는 중… (보통 3~5초)"));
-  return card;
+  wrap.append(whoLabel(), card);
+  return wrap;
 }
 
 function errorCard(question) {
+  const wrap = el("div");
   const card = el("div", "card");
   const box = el("div", "notice error", "잠시 후 다시 시도해 주세요.");
   const retry = el("button", "retry", "다시 시도");
   retry.type = "button";
   retry.setAttribute("aria-label", "같은 질문 다시 시도");
-  retry.onclick = () => { card.remove(); run(question); };
+  retry.onclick = () => { wrap.remove(); run(question); };
   box.append(document.createElement("br"), retry);
   card.append(box);
-  return card;
+  wrap.append(whoLabel(), card);
+  return wrap;
 }
 
-// 질문 말풍선을 추가하고 답변을 받아 온다
 function ask(question) {
   if (busy) return;
   empty.hidden = true;
