@@ -15,6 +15,11 @@ OC = os.environ["LAW_OC"]                       # 인증키: 코드에 쓰지 �
 URL = "http://www.law.go.kr/DRF/lawSearch.do"
 
 
+def mask(s):
+    # 응답의 상세링크 등에 OC가 들어 있어서 출력 전에 가린다
+    return s.replace(OC, "***")
+
+
 def search(query):
     # 행정규칙(target=admrul) 검색 결과 응답 반환. 오류 메시지에 키가 섞일 수 있어 종류만 출력
     try:
@@ -45,7 +50,7 @@ def main():
     items = items if isinstance(items, list) else [items]
     print(f"검색 결과 {len(items)}건")
     for it in items:
-        print(json.dumps(it, ensure_ascii=False))
+        print(mask(json.dumps(it, ensure_ascii=False)))
 
 
 if __name__ == "__main__":
