@@ -17,7 +17,7 @@ with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
     register_vector(conn)
     rows = ev.eval_search(conn, questions, True)
 new = ev.summarize(rows)
-result = {"set": "test2", "code": "rag v2.3 (변경 없음)", "max_distance": ev.rag.MAX_DISTANCE, "note": note,
+result = {"set": "test2", "code": "rag (코드 버전은 note 참고)", "max_distance": ev.rag.MAX_DISTANCE, "note": note,
           "v2.3_before": old["summary"], "v2.3_after": {"summary": new, "per_question": rows}}
 (HERE / out).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
