@@ -1,5 +1,6 @@
 """RAG: 질문 재작성 → 검색(멀티 쿼리 + RRF) → 2단계 거절 → 답변 → 로그"""
 import json, os, re
+from datetime import date
 
 import numpy as np
 import ollama
@@ -55,6 +56,11 @@ ANSWER_RULES = """너는 한국 생활 법률 안내 도우미다. 규칙을 지
 - 조문에 없는 숫자(금액, 시간, 최저임금액 등)로 예시 계산을 만들지 않는다. 계산이 필요하면 계산 방법만 설명한다.
 - 법률 용어는 쉬운 말로 풀어서 3~5문장으로 답한다.
 - "구체적인 상황에 따라 다를 수 있다"는 마지막 문장 하나로만 쓴다."""
+
+# 답변 프롬프트 맨 앞에 붙이는 오늘 날짜 안내 (v2.4: "올해·내년"을 해석하게 함. 재작성 프롬프트에는 넣지 않음)
+DATE_RULE = ("오늘은 {today}이다. '올해', '내년', '지금' 같은 표현은 이 날짜를 기준으로 해석한다. "
+             "시행 예정 조문과 현재 시행 중인 조문이 함께 있으면 현재 시행 중인 것을 먼저 안내하고, "
+             "시행 예정은 시행일과 함께 따로 안내한다.\n")
 
 # 시행 예정 조각이 검색됐을 때만 프롬프트에 넣는다 (없는 내용을 지어내지 않게)
 PENDING_RULE = '\n- "[※ … 시행 예정, 현재 미시행]" 표시가 있는 내용은 현재 적용되는 것처럼 말하지 않는다. 언급할 때는 "아직 시행 전"이라고 밝힌다.'
@@ -130,10 +136,11 @@ def make_sources(chunks):
     return sources
 
 
-def generate(question, chunks):
-    # 검색된 조문만 근거로 답변 (질문은 원래 문장 그대로, 조문마다 출처 머리표)
+def generate(question, chunks, today):
+    # 검색된 조문만 근거로 답변 (질문은 원래 문장 그대로, 조문마다 출처 머리표). 프롬프트 맨 앞에 오늘 날짜
+    today_text = f"{today.year}년 {today.month}월 {today.day}일"
     context = "\n\n".join(f"[{label(c)}]\n{c['content']}" for c in chunks)
-    rules = ANSWER_RULES + (PENDING_RULE if any(c["is_pending"] for c in chunks) else "")
+    rules = DATE_RULE.format(today=today_text) + ANSWER_RULES + (PENDING_RULE if any(c["is_pending"] for c in chunks) else "")
     res = ollama.chat(
         model=LLM_MODEL, options={"temperature": 0.1}, keep_alive=KEEP,
         messages=[{"role": "system", "content": rules},
@@ -161,7 +168,8 @@ def search_texts(question, rewritten, rewrite):
     return [question]
 
 
-def answer(question, rewrite=True):
+def answer(question, rewrite=True, today=None):
+    today = today or date.today()                                # 기본값은 호출 시점의 오늘 (서버가 오래 켜져 있어도 날짜가 고정되지 않게)
     rw = rewrite_query(question) if rewrite else {"in_scope": True, "query": question}
     result = {"answer": REFUSE_MSG, "refused": True, "refuse_reason": None,
               "rewritten": rw["query"], "sources": [], "disclaimer": DISCLAIMER}
@@ -175,7 +183,7 @@ def answer(question, rewrite=True):
             if closest > MAX_DISTANCE:                           # 2단계 거절: 너무 멀다
                 result["refuse_reason"] = "too_far"
         if result["refuse_reason"] is None:                      # 통과 → 답변 생성
-            text = generate(question, chunks)
+            text = generate(question, chunks, today)
             if INSUFFICIENT_KEY in text:                         # 모델이 "근거 없음"을 선언 → 뒤 내용 버림
                 result.update(answer=INSUFFICIENT_MSG, refuse_reason="insufficient",
                               sources=make_sources(chunks))      # 출처는 그대로 보여줌
