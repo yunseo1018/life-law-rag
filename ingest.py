@@ -1,4 +1,4 @@
-"""법령 JSON → 파싱 → 청킹(긴 조문은 항 단위 분할) → bge-m3 임베딩 → lawdb 저장"""
+"""법령 JSON(+최저임금 고시 JSON) → 파싱 → 청킹(긴 조문은 항 단위 분할) → bge-m3 임베딩 → lawdb 저장"""
 import json, re, os
 from datetime import date, datetime
 from pathlib import Path
@@ -130,6 +130,26 @@ def embed(texts):
         vecs += ollama.embed(model="bge-m3", input=texts[i:i + 16])["embeddings"]
     return vecs
 
+def save_to_db(conn, name, mst, promulgated, enforced, final, vecs):
+    # law 1행 + chunk N행 저장 (같은 이름이 있으면 지우고 다시 넣음)
+    try:
+        conn.execute("DELETE FROM law WHERE name = %s", (name,))   # CASCADE로 조각도 삭제
+        law_id = conn.execute(
+            "INSERT INTO law (name, mst, promulgated, enforced) VALUES (%s, %s, %s, %s) RETURNING id",
+            (name, mst, promulgated, enforced),
+        ).fetchone()[0]
+        for c, v in zip(final, vecs):
+            conn.execute(
+                "INSERT INTO chunk (law_id, article_no, paragraph_no, title, content, is_pending, embedding)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                (law_id, c["article_no"], c.get("paragraph_no"), c["title"], c["content"],
+                 "[※" in c["content"], np.array(v)),
+            )
+        conn.commit()
+    except Exception:
+        conn.rollback()                                  # 이 법령만 롤백
+        raise
+
 def ingest_law(conn, path, today):
     info, chunks = parse_law(path, today)
     name = info["법령명_한글"]
@@ -145,25 +165,32 @@ def ingest_law(conn, path, today):
         final += pieces
 
     vecs = embed([c["content"] for c in final])          # 임베딩 먼저 (DB 트랜잭션을 짧게)
-    try:
-        conn.execute("DELETE FROM law WHERE name = %s", (name,))   # CASCADE로 조각도 삭제
-        law_id = conn.execute(
-            "INSERT INTO law (name, mst, promulgated, enforced) VALUES (%s, %s, %s, %s) RETURNING id",
-            (name, MST[name], to_date(info["공포일자"]), to_date(info["시행일자"])),
-        ).fetchone()[0]
-        for c, v in zip(final, vecs):
-            conn.execute(
-                "INSERT INTO chunk (law_id, article_no, paragraph_no, title, content, is_pending, embedding)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                (law_id, c["article_no"], c.get("paragraph_no"), c["title"], c["content"],
-                 "[※" in c["content"], np.array(v)),
-            )
-        conn.commit()
-    except Exception:
-        conn.rollback()                                  # 이 법령만 롤백
-        raise
+    save_to_db(conn, name, MST[name], to_date(info["공포일자"]), to_date(info["시행일자"]), final, vecs)
     pending_cnt = sum("[※" in c["content"] for c in final)
     print(f"{name}: 조각 {len(final)}개 (분할 {split_cnt}개, 시행 예정 {pending_cnt}개)")
+
+# ───────── 4. 최저임금 고시 (admrul_search.py --save가 만든 JSON) ─────────
+def notice_chunk(g, name, today):
+    # 고시 1개 → 조각 1개. 금액은 PDF에서 뽑은 값. 적용 시작일이 오늘보다 뒤면 시행 예정 표시
+    b = g["기본정보"]
+    s, e = g["적용시작"], g["적용종료"]
+    dot = lambda d: f"{d[:4]}.{int(d[4:6])}.{int(d[6:])}."       # "20270101" → "2027.1.1."
+    content = (f"{name} 고용노동부고시 제{b['발령번호']}호 ({dot(b['발령일자'])} 발령)\n"
+               f"{dot(s)}부터 {dot(e)}까지 적용되는 최저임금액: 모든 산업 시간급 {g['시간급']:,}원.\n"
+               f"월 환산액 {g['월환산액']:,}원 (주 소정근로 40시간을 근무할 경우, 월 환산 기준시간 수 209시간(주당 유급주휴 8시간 포함) 기준).\n"
+               "사업의 종류별 구분 없이 모든 사업장에 동일하게 적용.")
+    if s > today:
+        content += f" [※ {s[:4]}.{s[4:6]}.{s[6:]} 시행 예정, 현재 미시행]"
+    return {"article_no": "최저임금액", "title": "최저임금 고시", "content": content}
+
+def ingest_notice(conn, path, today):
+    g = json.load(open(path, encoding="utf-8"))["고시"]
+    name = path.stem                                     # 파일 이름 = 최저임금 고시(2027년 적용)
+    b = g["기본정보"]
+    chunk = notice_chunk(g, name, today)
+    vecs = embed([chunk["content"]])
+    save_to_db(conn, name, b["행정규칙일련번호"], to_date(b["발령일자"]), to_date(g["적용시작"]), [chunk], vecs)
+    print(f"{name}: 조각 1개 (시행 예정 {int('[※' in chunk['content'])}개)")
 
 def main():
     load_dotenv()
@@ -171,7 +198,10 @@ def main():
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         register_vector(conn)
         for path in sorted(Path("data/raw").glob("*.json")):
-            ingest_law(conn, path, today)
+            if path.name.startswith("최저임금 고시"):
+                ingest_notice(conn, path, today)
+            else:
+                ingest_law(conn, path, today)
 
 if __name__ == "__main__":
     main()
