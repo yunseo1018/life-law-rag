@@ -10,13 +10,13 @@
 
 ## 화면
 
-| 첫 화면 | 답변 + 근거 조문 |
+| 첫 화면 | 답변 |
 |---|---|
-| ![첫 화면](docs/screenshots/1-empty-desktop.png) | ![답변과 출처](docs/screenshots/2-answer-desktop.png) |
+| <img src="docs/screenshots/1-home.png" width="300"> | <img src="docs/screenshots/2-answer.png" width="300"> |
 
-| 범위 밖 질문 거절 | 모바일(390px) |
+| 근거 조문 원문 | 범위 밖 질문 거절 |
 |---|---|
-| ![거절](docs/screenshots/3-refuse-desktop.png) | ![모바일 답변](docs/screenshots/4-answer-mobile.png) |
+| <img src="docs/screenshots/3-sources.png" width="300"> | <img src="docs/screenshots/4-refuse.png" width="300"> |
 
 ## 주요 기능
 
