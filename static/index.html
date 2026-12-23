@@ -114,8 +114,10 @@
   .loading-text { color: var(--sub); font-size: 13px; margin-top: 4px; }
 
   /* 하단 입력창 */
-  .composer { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px 16px 16px;
-              background: linear-gradient(to top, var(--bg) 55%, transparent); }
+  .composer { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px 16px 16px; background: var(--bg); }
+  /* 위쪽 20px은 투명 → 배경색으로 자연스럽게 가린다 */
+  .composer::before { content: ""; position: absolute; left: 0; right: 0; top: -20px; height: 20px; pointer-events: none;
+                      background: linear-gradient(to bottom, transparent, var(--bg)); }
   .composer-inner { max-width: 760px; margin: 0 auto; }
   .disclaimer { font-size: 11px; color: var(--sub); margin: 0 8px 6px; }
   .input-row { display: flex; align-items: flex-end; gap: 8px; background: var(--card); border-radius: 28px; box-shadow: var(--shadow);
